@@ -145,6 +145,9 @@ def external_packages(url):
             raise ValueError('repository pagination cycle: ' + url)
         seen.add(url)
         data = fetch_json(url)
+        if isinstance(data, dict) and 'packages' not in data and 'ipkUrl' in data:
+            # A bare app manifest (e.g. GitHub releases/latest/download/<id>.manifest.json) is a one-package catalog.
+            data = {'packages': [{'id': data.get('id'), 'title': data.get('title'), 'manifest': data}]}
         if not isinstance(data, dict) or not isinstance(data.get('packages'), list):
             raise ValueError('invalid repository catalog: ' + url)
         for raw in data['packages']:

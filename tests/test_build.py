@@ -139,6 +139,16 @@ class BuildTest(unittest.TestCase):
             finally:
                 build.ROOT = original
 
+    def test_external_bare_manifest(self):
+        url = 'https://github.com/o/r/releases/latest/download/org.example.app.manifest.json'
+        manifest = {'id': 'org.example.app', 'title': 'Example', 'version': '1.0',
+                    'ipkUrl': 'https://github.com/o/r/releases/download/v1.0/app.ipk',
+                    'ipkHash': {'sha256': 'b' * 64}, 'appDescription': 'Example app'}
+        with patch.object(build, 'fetch_json', return_value=manifest):
+            entry, = build.external_packages(url)
+        self.assertEqual((entry['id'], entry['title'], entry['manifestUrl']), ('org.example.app', 'Example', url))
+        self.assertEqual(entry['manifest']['ipkUrl'], manifest['ipkUrl'])
+
 
 if __name__ == '__main__':
     unittest.main()
